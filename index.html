@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Tasks</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;background:#0f172a;color:#e2e8f0}h1{margin:0}input,select,button{padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0}button{background:#16a34a;border:0;cursor:pointer}.task{display:flex;gap:10px;align-items:center;background:#1e293b;padding:12px;border-radius:10px;margin:8px 0}.done{text-decoration:line-through;opacity:.6}form{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}form input{flex:1}</style></head>
+<body><h1>Daily Tasks</h1><p id="date"></p><p id="progress"></p>
+<form id="f"><input id="t" placeholder="New task" required><select id="c"><option>Work</option><option>Job search</option><option>Football Daily</option><option>Personal</option><option>Errands</option></select><button>Add</button></form>
+<div id="list"></div>
+<script>
+let day=new Date().toISOString().slice(0,10);document.getElementById('date').textContent=day;
+let tasks=JSON.parse(localStorage.getItem('daily-tasks')||'[]');
+function save(){localStorage.setItem('daily-tasks',JSON.stringify(tasks));render()}
+function render(){let todays=tasks.filter(x=>x.day===day);document.getElementById('progress').textContent=todays.filter(x=>x.done).length+' / '+todays.length+' done';
+document.getElementById('list').innerHTML=todays.map(x=>`<div class="task"><input type="checkbox" ${x.done?'checked':''} onchange="toggle(${x.id})"><span class="${x.done?'done':''}">${x.title} <small>(${x.category})</small></span></div>`).join('')||'<p>No tasks yet.</p>'}
+function toggle(id){let x=tasks.find(x=>x.id===id);x.done=!x.done;save()}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();tasks.push({id:Date.now(),day,title:t.value,category:c.value,done:false});t.value='';save()};
+render();
+</script></body></html>
